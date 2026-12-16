@@ -1,6 +1,7 @@
 #include "data.h"
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
@@ -10,6 +11,7 @@
 #include <random>
 #include <ratio>
 #include <string>
+#include <thread>
 #include <vector>
 using namespace std;
 
@@ -129,14 +131,47 @@ void mergeSortDsc(vector<Product> &arr, int left, int right) {
     }
 }
 
+// consts
+const int SAMPLE_COUNT = 20;
+const int PAGE_SIZE = 20;
+
 // utils
 void setArr(vector<Product> &arr, vector<Product> &unsorted, int n) {
     arr.clear();
     arr.assign(unsorted.begin(), unsorted.begin() + n);
 };
 
-// consts
-const int SAMPLE_COUNT = 20;
+void printProducts(vector<Product> &arr, int page) {
+    if (page < 1) {
+        cout << "Page out of bounds\n";
+        return;
+    }
+    int start = (page - 1) * PAGE_SIZE;
+    int end = start + PAGE_SIZE;
+    if (end > arr.size()) {
+        end = arr.size();
+    }
+    if (start >= end) {
+        cout << "Page out of bounds\n";
+        return;
+    }
+
+    int no_w = end <= 100 ? 4 : 8; // I could make this dynamic but naaahhhhhh
+    int name_w = 20;
+    int cat_w = 24;
+    int stock_w = 5;
+
+    cout << "============================================================\n";
+    cout << left << setw(no_w) << "No." << setw(name_w) << "Name" << setw(cat_w)
+         << "Category" << setw(stock_w) << "Stock" << "\n";
+    cout << "------------------------------------------------------------\n";
+    for (int i = start; i < start + PAGE_SIZE; ++i) {
+        cout << left << setw(no_w) << i + 1 << setw(name_w)
+             << arr[i].product_name << setw(cat_w) << arr[i].category << right
+             << setw(stock_w) << arr[i].stock_quantity << "\n";
+    }
+    cout << "============================================================\n";
+}
 
 int main(int argc, char *argv[]) {
     if (argc < 3) {
@@ -257,8 +292,51 @@ int main(int argc, char *argv[]) {
              << "\n";
     }
 
-    // automatically run the thang
-    system("./.venv/bin/python graph.py");
+    // automatically run the thang on a diff thread
+    thread worker(system, "./.venv/bin/python graph.py");
+
+    // display the actual prawdawcths
+    char display = 'y';
+    cout << "Display data? (y/n) ";
+    cin >> display;
+    if (display != 'y') {
+        if (worker.joinable()) {
+            worker.join();
+        }
+        return 0;
+    }
+    cin.clear();
+
+    int choice = 1;
+    bool sorted = false;
+    while (choice >= 0) {
+        if (choice == 0) {
+            choice = 1;
+            sorted = !sorted;
+        }
+
+        cout
+            << "============================================================\n";
+        if (sorted) {
+            cout << "SORTED PRODUCTS BY STOCK "
+                 << (ascending ? "(ascending)" : "(descending)") << " | Page "
+                 << choice << "\n";
+            printProducts(arr, choice);
+        } else {
+            cout << "UNSORTED PRODUCTS" << " | Page " << choice << "\n";
+            ;
+            printProducts(unsorted, choice);
+        }
+
+        cout << "Select page (1-" << ceil((float)n / PAGE_SIZE)
+             << ") (0 to switch between sorted and unsorted) (-1 to exit): ";
+        cin >> choice;
+        cin.clear();
+    }
+
+    if (worker.joinable()) {
+        worker.join();
+    }
 
     return 0;
 }
