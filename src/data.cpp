@@ -1,6 +1,6 @@
 #include "data.h"
-#include <iostream>
 #include <fstream>
+#include <iostream>
 #include <sstream>
 
 using namespace std;
@@ -12,11 +12,9 @@ double parsePrice(string s) {
     return s.empty() ? 0.0 : stod(s);
 }
 
-int parseInt(const string& s) {
-    return s.empty() ? 0 : stoi(s);
-}
+int parseInt(const string &s) { return s.empty() ? 0 : stoi(s); }
 
-vector<Product> readCSV(const string& filename) {
+vector<Product> readCSV(const string &filename) {
     vector<Product> products;
     ifstream file(filename);
 
@@ -29,7 +27,8 @@ vector<Product> readCSV(const string& filename) {
     getline(file, line);
 
     while (getline(file, line)) {
-        if (line.empty()) continue;
+        if (line.empty())
+            continue;
 
         stringstream ss(line);
         string token;
@@ -41,18 +40,24 @@ vector<Product> readCSV(const string& filename) {
         getline(ss, p.supplier_id, ',');
         getline(ss, p.supplier_name, ',');
 
-        getline(ss, token, ','); p.stock_quantity = parseInt(token);
-        getline(ss, token, ','); p.reorder_level = parseInt(token);
-        getline(ss, token, ','); p.reorder_quantity = parseInt(token);
-        getline(ss, token, ','); p.unit_price = parsePrice(token);
+        getline(ss, token, ',');
+        p.stock_quantity = parseInt(token);
+        getline(ss, token, ',');
+        p.reorder_level = parseInt(token);
+        getline(ss, token, ',');
+        p.reorder_quantity = parseInt(token);
+        getline(ss, token, ',');
+        p.unit_price = parsePrice(token);
 
         getline(ss, p.date_received, ',');
         getline(ss, p.last_order_date, ',');
         getline(ss, p.expiration_date, ',');
         getline(ss, p.warehouse_location, ',');
 
-        getline(ss, token, ','); p.sales_volume = parseInt(token);
-        getline(ss, token, ','); p.inventory_turnover_rate = parseInt(token);
+        getline(ss, token, ',');
+        p.sales_volume = parseInt(token);
+        getline(ss, token, ',');
+        p.inventory_turnover_rate = parseInt(token);
         getline(ss, p.status, ',');
 
         if (!p.status.empty() && p.status.back() == '\r') {

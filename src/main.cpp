@@ -181,7 +181,7 @@ int main(int argc, char *argv[]) {
     }
 
     vector<Product> data =
-        readCSV("Grocery_Inventory_and_Sales_Dataset_50k.csv");
+        readCSV("src/Grocery_Inventory_and_Sales_Dataset_50k.csv");
     random_device rd;
     mt19937 gen(rd());
 
@@ -293,7 +293,7 @@ int main(int argc, char *argv[]) {
     }
 
     // automatically run the thang on a diff thread
-    thread worker(system, "./.venv/bin/python graph.py");
+    thread worker(system, "./.venv/bin/python src/graph.py");
 
     // display the actual prawdawcths
     char display = 'y';
