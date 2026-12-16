@@ -144,9 +144,15 @@ int main(int argc, char *argv[]) {
 
     shuffle(data.begin(), data.end(), gen);
 
-    if (strcmp(argv[1], "asc") != 0 && strcmp(argv[1], "dsc") != 0) {
-        cout << "Invalid sorting type\n";
+    bool ascending = true;
+    if (strcmp(argv[1], "asc") == 0) {
+        ascending = true;
+    } else if (strcmp(argv[1], "dsc") == 0) {
+        ascending = false;
+    } else {
+        cout << "Invalid sorting direction\n";
     }
+
     int n = stoi(argv[2]);
     if (n < 100 || n > data.size()) {
         cout << "Input size (n) out of range: 100 - 50_000\n";
@@ -164,12 +170,15 @@ int main(int argc, char *argv[]) {
     n_samples[SAMPLE_COUNT - 1] = n;
 
     // insertionSort test (iterative algorithm)
-
     vector<double> i_ms(SAMPLE_COUNT);
     for (int i = 0; i < SAMPLE_COUNT; ++i) {
         vector<Product> arr(unsorted.begin(), unsorted.begin() + n_samples[i]);
         chrono::time_point start = chrono::high_resolution_clock::now();
-        insertionSortAsc(arr);
+        if (ascending) {
+            insertionSortAsc(arr);
+        } else {
+            insertionSortDsc(arr);
+        }
         chrono::time_point end = chrono::high_resolution_clock::now();
 
         i_ms[i] = chrono::duration<double, milli>(end - start).count();
@@ -180,7 +189,11 @@ int main(int argc, char *argv[]) {
     for (int i = 0; i < SAMPLE_COUNT; ++i) {
         vector<Product> arr(unsorted.begin(), unsorted.begin() + n_samples[i]);
         chrono::time_point start = chrono::high_resolution_clock::now();
-        mergeSortAsc(arr, 0, n_samples[i] - 1);
+        if (ascending) {
+            mergeSortAsc(arr, 0, n_samples[i] - 1);
+        } else {
+            mergeSortDsc(arr, 0, n_samples[i] - 1);
+        }
         chrono::time_point end = chrono::high_resolution_clock::now();
 
         m_ms[i] = chrono::duration<double, milli>(end - start).count();
