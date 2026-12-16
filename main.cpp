@@ -1,6 +1,7 @@
 #include "data.h"
 #include <algorithm>
 #include <chrono>
+#include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <iomanip>
@@ -247,6 +248,9 @@ int main(int argc, char *argv[]) {
         cout << right << setw(18) << n_samples[i] << setw(18) << m_ms[i]
              << "\n";
     }
+
+    // automatically run the thang
+    system("./.venv/bin/python graph.py");
 
     return 0;
 }
