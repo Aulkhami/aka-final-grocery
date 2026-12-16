@@ -129,6 +129,12 @@ void mergeSortDsc(vector<Product> &arr, int left, int right) {
     }
 }
 
+// utils
+void setArr(vector<Product> &arr, vector<Product> &unsorted, int n) {
+    arr.clear();
+    arr.assign(unsorted.begin(), unsorted.begin() + n);
+};
+
 // consts
 const int SAMPLE_COUNT = 20;
 
@@ -181,6 +187,7 @@ int main(int argc, char *argv[]) {
 
     // concatenate the dang vector to n
     vector<Product> unsorted;
+    vector<Product> arr;
     unsorted.assign(data.begin(), data.begin() + n);
 
     // get the n samples up to n
@@ -193,7 +200,7 @@ int main(int argc, char *argv[]) {
     // insertionSort test (iterative algorithm)
     vector<double> i_ms(sampleCount);
     for (int i = 0; i < sampleCount; ++i) {
-        vector<Product> arr(unsorted.begin(), unsorted.begin() + n_samples[i]);
+        setArr(arr, unsorted, n_samples[i]);
         chrono::time_point start = chrono::high_resolution_clock::now();
         if (ascending) {
             insertionSortAsc(arr);
@@ -208,7 +215,7 @@ int main(int argc, char *argv[]) {
     // mergeSort test (recursive algorithm)
     vector<double> m_ms(sampleCount);
     for (int i = 0; i < sampleCount; ++i) {
-        vector<Product> arr(unsorted.begin(), unsorted.begin() + n_samples[i]);
+        setArr(arr, unsorted, n_samples[i]);
         chrono::time_point start = chrono::high_resolution_clock::now();
         if (ascending) {
             mergeSortAsc(arr, 0, n_samples[i] - 1);
