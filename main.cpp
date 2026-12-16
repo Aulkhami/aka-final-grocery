@@ -226,6 +226,7 @@ int main(int argc, char *argv[]) {
     for (int i = 0; i < sampleCount; ++i) {
         file << n_samples[i] << "," << i_ms[i] << "," << m_ms[i] << "\n";
     }
+    file.close();
 
     cout << "=========================================\n";
     cout << "INSERTION SORT (Iterative Algorithm)\n";
