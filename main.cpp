@@ -133,7 +133,8 @@ const int SAMPLE_COUNT = 20;
 
 int main(int argc, char *argv[]) {
     if (argc < 3) {
-        cout << "Usage: " << argv[0] << " <asc/dsc> <input size(n)>\n";
+        cout << "Usage: " << argv[0]
+             << " <asc/dsc> <input size(n)> <sample size (optional)>\n";
         return 1;
     }
 
@@ -144,6 +145,9 @@ int main(int argc, char *argv[]) {
 
     shuffle(data.begin(), data.end(), gen);
 
+    // decide whether to sort ascending or descending
+    // ascending = false means it's descending
+    // I could use an enum but this is easier, man
     bool ascending = true;
     if (strcmp(argv[1], "asc") == 0) {
         ascending = true;
@@ -153,25 +157,41 @@ int main(int argc, char *argv[]) {
         cout << "Invalid sorting direction\n";
     }
 
-    int n = stoi(argv[2]);
-    if (n < 100 || n > data.size()) {
-        cout << "Input size (n) out of range: 100 - 50_000\n";
-        return 0;
+    // sample size, how many instances of n we're gonna test up to n
+    int sampleCount = SAMPLE_COUNT;
+    if (argc >= 4) {
+        sampleCount = stoi(argv[3]);
+        if (sampleCount < 1) {
+            cout << "Sample count must at least be 1\n";
+            return 1;
+        }
     }
 
+    // max input size to test (n)
+    int n = stoi(argv[2]);
+    if (n > data.size()) {
+        cout << "Input size (n) out of range (max 50_000)\n";
+        return 1;
+    } else if (n < sampleCount) {
+        cout << "Input size (n) must at least be equal to sample size: "
+             << sampleCount << "\n";
+        return 1;
+    }
+
+    // concatenate the dang vector to n
     vector<Product> unsorted;
     unsorted.assign(data.begin(), data.begin() + n);
 
     // get the n samples up to n
     vector<int> n_samples;
-    for (int i = 1; i <= SAMPLE_COUNT; ++i) {
-        n_samples.push_back(n * i / SAMPLE_COUNT);
+    for (int i = 1; i <= sampleCount; ++i) {
+        n_samples.push_back(n * i / sampleCount);
     }
-    n_samples[SAMPLE_COUNT - 1] = n;
+    n_samples[sampleCount - 1] = n;
 
     // insertionSort test (iterative algorithm)
-    vector<double> i_ms(SAMPLE_COUNT);
-    for (int i = 0; i < SAMPLE_COUNT; ++i) {
+    vector<double> i_ms(sampleCount);
+    for (int i = 0; i < sampleCount; ++i) {
         vector<Product> arr(unsorted.begin(), unsorted.begin() + n_samples[i]);
         chrono::time_point start = chrono::high_resolution_clock::now();
         if (ascending) {
@@ -185,8 +205,8 @@ int main(int argc, char *argv[]) {
     }
 
     // mergeSort test (recursive algorithm)
-    vector<double> m_ms(SAMPLE_COUNT);
-    for (int i = 0; i < SAMPLE_COUNT; ++i) {
+    vector<double> m_ms(sampleCount);
+    for (int i = 0; i < sampleCount; ++i) {
         vector<Product> arr(unsorted.begin(), unsorted.begin() + n_samples[i]);
         chrono::time_point start = chrono::high_resolution_clock::now();
         if (ascending) {
@@ -202,7 +222,7 @@ int main(int argc, char *argv[]) {
     // put em in a file
     ofstream file("output/test.csv");
     file << "n,time_ms_i,time_ms_m\n";
-    for (int i = 0; i < SAMPLE_COUNT; ++i) {
+    for (int i = 0; i < sampleCount; ++i) {
         file << n_samples[i] << "," << i_ms[i] << "," << m_ms[i] << "\n";
     }
 
@@ -212,7 +232,7 @@ int main(int argc, char *argv[]) {
     cout << right << setw(18) << "Input Size (n)" << setw(20) << "Runtime (ms)"
          << "\n";
     cout << "=========================================\n";
-    for (int i = 0; i < SAMPLE_COUNT; ++i) {
+    for (int i = 0; i < sampleCount; ++i) {
         cout << right << setw(18) << n_samples[i] << setw(18) << i_ms[i]
              << "\n";
     }
@@ -223,7 +243,7 @@ int main(int argc, char *argv[]) {
     cout << right << setw(18) << "Input Size (n)" << setw(20) << "Runtime (ms)"
          << "\n";
     cout << "=========================================\n";
-    for (int i = 0; i < SAMPLE_COUNT; ++i) {
+    for (int i = 0; i < sampleCount; ++i) {
         cout << right << setw(18) << n_samples[i] << setw(18) << m_ms[i]
              << "\n";
     }
