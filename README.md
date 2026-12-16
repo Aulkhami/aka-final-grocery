@@ -37,6 +37,21 @@ Setup venv
 python -m venv .venv
 ```
 
+Activate venv (Windows Powershell)
+```
+.venv\Scripts\Activate.ps1
+```
+
+Activate venv (Windows)
+```
+.venv\Scripts\Activate.bat
+```
+
+Activate venv (Linux)
+```
+source .venv\Scripts\activate
+```
+
 Install dependencies
 ```
 pip install -r requirements.txt
