@@ -1,0 +1,219 @@
+#include "data.h"
+#include <algorithm>
+#include <chrono>
+#include <cstring>
+#include <fstream>
+#include <iomanip>
+#include <ios>
+#include <iostream>
+#include <random>
+#include <ratio>
+#include <string>
+#include <vector>
+using namespace std;
+
+// INSERTION
+
+void insertionSortAsc(vector<Product> &arr) {
+    int n = arr.size();
+    for (int i = 1; i < n; ++i) {
+        Product cur = arr[i];
+        int j = i - 1;
+        while (j >= 0 && cur.stock_quantity < arr[j].stock_quantity) {
+            arr[j + 1] = arr[j];
+            --j;
+        }
+        arr[j + 1] = cur;
+    }
+};
+
+void insertionSortDsc(vector<Product> &arr) {
+    int n = arr.size();
+    for (int i = 1; i < n; ++i) {
+        Product cur = arr[i];
+        int j = i - 1;
+        while (j >= 0 && cur.stock_quantity > arr[j].stock_quantity) {
+            arr[j + 1] = arr[j];
+            --j;
+        }
+        arr[j + 1] = cur;
+    }
+};
+
+// MERGE
+
+void mergeSortAsc(vector<Product> &arr, int left, int right) {
+    if (left >= right)
+        return;
+
+    int mid = left + (right - left) / 2;
+    mergeSortAsc(arr, left, mid);
+    mergeSortAsc(arr, mid + 1, right);
+
+    int n1 = mid - left + 1;
+    int n2 = right - mid;
+
+    vector<Product> L(n1), R(n2);
+
+    for (int i = 0; i < n1; i++)
+        L[i] = arr[left + i];
+    for (int j = 0; j < n2; j++)
+        R[j] = arr[mid + 1 + j];
+
+    int i = 0, j = 0;
+    int k = left;
+
+    while (i < n1 && j < n2) {
+        if (L[i].stock_quantity <= R[j].stock_quantity) {
+            arr[k] = L[i];
+            i++;
+        } else {
+            arr[k] = R[j];
+            j++;
+        }
+        k++;
+    }
+    while (i < n1) {
+        arr[k] = L[i];
+        i++;
+        k++;
+    }
+    while (j < n2) {
+        arr[k] = R[j];
+        j++;
+        k++;
+    }
+}
+
+void mergeSortDsc(vector<Product> &arr, int left, int right) {
+    if (left >= right)
+        return;
+
+    int mid = left + (right - left) / 2;
+    mergeSortDsc(arr, left, mid);
+    mergeSortDsc(arr, mid + 1, right);
+
+    int n1 = mid - left + 1;
+    int n2 = right - mid;
+
+    vector<Product> L(n1), R(n2);
+
+    for (int i = 0; i < n1; i++)
+        L[i] = arr[left + i];
+    for (int j = 0; j < n2; j++)
+        R[j] = arr[mid + 1 + j];
+
+    int i = 0, j = 0;
+    int k = left;
+
+    while (i < n1 && j < n2) {
+        if (L[i].stock_quantity >= R[j].stock_quantity) {
+            arr[k] = L[i];
+            i++;
+        } else {
+            arr[k] = R[j];
+            j++;
+        }
+        k++;
+    }
+    while (i < n1) {
+        arr[k] = L[i];
+        i++;
+        k++;
+    }
+    while (j < n2) {
+        arr[k] = R[j];
+        j++;
+        k++;
+    }
+}
+
+// consts
+const int SAMPLE_COUNT = 20;
+
+int main(int argc, char *argv[]) {
+    if (argc < 3) {
+        cout << "Usage: " << argv[0] << " <asc/dsc> <input size(n)>\n";
+        return 1;
+    }
+
+    vector<Product> data =
+        readCSV("Grocery_Inventory_and_Sales_Dataset_50k.csv");
+    random_device rd;
+    mt19937 gen(rd());
+
+    shuffle(data.begin(), data.end(), gen);
+
+    if (strcmp(argv[1], "asc") != 0 && strcmp(argv[1], "dsc") != 0) {
+        cout << "Invalid sorting type\n";
+    }
+    int n = stoi(argv[2]);
+    if (n < 100 || n > data.size()) {
+        cout << "Input size (n) out of range: 100 - 50_000\n";
+        return 0;
+    }
+
+    vector<Product> unsorted;
+    unsorted.assign(data.begin(), data.begin() + n);
+
+    // get the n samples up to n
+    vector<int> n_samples;
+    for (int i = 1; i <= SAMPLE_COUNT; ++i) {
+        n_samples.push_back(n * i / SAMPLE_COUNT);
+    }
+    n_samples[SAMPLE_COUNT - 1] = n;
+
+    // insertionSort test (iterative algorithm)
+
+    vector<double> i_ms(SAMPLE_COUNT);
+    for (int i = 0; i < SAMPLE_COUNT; ++i) {
+        vector<Product> arr(unsorted.begin(), unsorted.begin() + n_samples[i]);
+        chrono::time_point start = chrono::high_resolution_clock::now();
+        insertionSortAsc(arr);
+        chrono::time_point end = chrono::high_resolution_clock::now();
+
+        i_ms[i] = chrono::duration<double, milli>(end - start).count();
+    }
+
+    // mergeSort test (recursive algorithm)
+    vector<double> m_ms(SAMPLE_COUNT);
+    for (int i = 0; i < SAMPLE_COUNT; ++i) {
+        vector<Product> arr(unsorted.begin(), unsorted.begin() + n_samples[i]);
+        chrono::time_point start = chrono::high_resolution_clock::now();
+        mergeSortAsc(arr, 0, n_samples[i] - 1);
+        chrono::time_point end = chrono::high_resolution_clock::now();
+
+        m_ms[i] = chrono::duration<double, milli>(end - start).count();
+    }
+
+    // put em in a file
+    ofstream file("test.csv");
+    file << "n,time_ms_i,time_ms_m\n";
+    for (int i = 0; i < SAMPLE_COUNT; ++i) {
+        file << n_samples[i] << "," << i_ms[i] << "," << m_ms[i] << "\n";
+    }
+
+    cout << "=========================================\n";
+    cout << "INSERTION SORT (Iterative Algorithm)\n";
+    cout << "=========================================\n";
+    cout << right << setw(18) << "Input Size (n)" << setw(20) << "Runtime (ms)"
+         << "\n";
+    cout << "=========================================\n";
+    for (int i = 0; i < SAMPLE_COUNT; ++i) {
+        cout << right << setw(18) << n_samples[i] << setw(18) << i_ms[i]
+             << "\n";
+    }
+
+    cout << "=========================================\n";
+    cout << "MERGE SORT (Recursive Algorithm)\n";
+    cout << "=========================================\n";
+    cout << right << setw(18) << "Input Size (n)" << setw(20) << "Runtime (ms)"
+         << "\n";
+    cout << "=========================================\n";
+    for (int i = 0; i < SAMPLE_COUNT; ++i) {
+        cout << right << setw(18) << n_samples[i] << setw(18) << m_ms[i]
+             << "\n";
+    }
+
+    return 0;
+}
