@@ -187,7 +187,7 @@ int main(int argc, char *argv[]) {
     }
 
     // put em in a file
-    ofstream file("test.csv");
+    ofstream file("output/test.csv");
     file << "n,time_ms_i,time_ms_m\n";
     for (int i = 0; i < SAMPLE_COUNT; ++i) {
         file << n_samples[i] << "," << i_ms[i] << "," << m_ms[i] << "\n";
