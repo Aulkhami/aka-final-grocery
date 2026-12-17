@@ -232,8 +232,15 @@ int main(int argc, char *argv[]) {
     }
     n_samples[sampleCount - 1] = n;
 
-    // insertionSort test (iterative algorithm)
+    // istg there's a way so that there's no duplicates in this part in order
+    // to test the different cases, but my brain too tired and fried... anyways
+    // TESTING THE ALGORITHMS!!!
+
     vector<double> i_ms(sampleCount);
+    vector<double> m_ms(sampleCount);
+
+    // AVERAGE CASE
+    // insertionSort test (iterative algorithm)
     for (int i = 0; i < sampleCount; ++i) {
         setArr(arr, unsorted, n_samples[i]);
         chrono::time_point start = chrono::high_resolution_clock::now();
@@ -248,7 +255,6 @@ int main(int argc, char *argv[]) {
     }
 
     // mergeSort test (recursive algorithm)
-    vector<double> m_ms(sampleCount);
     for (int i = 0; i < sampleCount; ++i) {
         setArr(arr, unsorted, n_samples[i]);
         chrono::time_point start = chrono::high_resolution_clock::now();
@@ -263,33 +269,127 @@ int main(int argc, char *argv[]) {
     }
 
     // put em in a file
-    ofstream file("output/test.csv");
+    ofstream file("output/Average.csv");
     file << "n,time_ms_i,time_ms_m\n";
     for (int i = 0; i < sampleCount; ++i) {
         file << n_samples[i] << "," << i_ms[i] << "," << m_ms[i] << "\n";
     }
     file.close();
+    // save the results
+    vector<double> i_ms_avg(i_ms);
+    vector<double> m_ms_avg(m_ms);
+
+    // BEST CASE
+    vector<Product> best(arr); // copy the already sorted array
+    // insertionSort test (iterative algorithm)
+    for (int i = 0; i < sampleCount; ++i) {
+        setArr(arr, best, n_samples[i]);
+        chrono::time_point start = chrono::high_resolution_clock::now();
+        if (ascending) {
+            insertionSortAsc(arr);
+        } else {
+            insertionSortDsc(arr);
+        }
+        chrono::time_point end = chrono::high_resolution_clock::now();
+
+        i_ms[i] = chrono::duration<double, milli>(end - start).count();
+    }
+
+    // mergeSort test (recursive algorithm)
+    for (int i = 0; i < sampleCount; ++i) {
+        setArr(arr, best, n_samples[i]);
+        chrono::time_point start = chrono::high_resolution_clock::now();
+        if (ascending) {
+            mergeSortAsc(arr, 0, n_samples[i] - 1);
+        } else {
+            mergeSortDsc(arr, 0, n_samples[i] - 1);
+        }
+        chrono::time_point end = chrono::high_resolution_clock::now();
+
+        m_ms[i] = chrono::duration<double, milli>(end - start).count();
+    }
+
+    // put em in a file
+    ofstream file_b("output/Best.csv");
+    file_b << "n,time_ms_i,time_ms_m\n";
+    for (int i = 0; i < sampleCount; ++i) {
+        file_b << n_samples[i] << "," << i_ms[i] << "," << m_ms[i] << "\n";
+    }
+    file_b.close();
+    // save the results
+    vector<double> i_ms_best(i_ms);
+    vector<double> m_ms_best(m_ms);
+
+    // WORST CASE
+    vector<Product> worst(arr);          // copy the already sorted array
+    reverse(worst.begin(), worst.end()); // ...and then reverse it
+    // insertionSort test (iterative algorithm)
+    for (int i = 0; i < sampleCount; ++i) {
+        setArr(arr, worst, n_samples[i]);
+        chrono::time_point start = chrono::high_resolution_clock::now();
+        if (ascending) {
+            insertionSortAsc(arr);
+        } else {
+            insertionSortDsc(arr);
+        }
+        chrono::time_point end = chrono::high_resolution_clock::now();
+
+        i_ms[i] = chrono::duration<double, milli>(end - start).count();
+    }
+
+    // mergeSort test (recursive algorithm)
+    for (int i = 0; i < sampleCount; ++i) {
+        setArr(arr, worst, n_samples[i]);
+        chrono::time_point start = chrono::high_resolution_clock::now();
+        if (ascending) {
+            mergeSortAsc(arr, 0, n_samples[i] - 1);
+        } else {
+            mergeSortDsc(arr, 0, n_samples[i] - 1);
+        }
+        chrono::time_point end = chrono::high_resolution_clock::now();
+
+        m_ms[i] = chrono::duration<double, milli>(end - start).count();
+    }
+
+    // put em in a file
+    ofstream file_w("output/Worst.csv");
+    file_w << "n,time_ms_i,time_ms_m\n";
+    for (int i = 0; i < sampleCount; ++i) {
+        file_w << n_samples[i] << "," << i_ms[i] << "," << m_ms[i] << "\n";
+    }
+    file_w.close();
+    // save the results
+    vector<double> i_ms_wrst(i_ms);
+    vector<double> m_ms_wrst(m_ms);
 
     cout << "=========================================\n";
     cout << "INSERTION SORT (Iterative Algorithm)\n";
     cout << "=========================================\n";
-    cout << right << setw(18) << "Input Size (n)" << setw(20) << "Runtime (ms)"
+    cout << right << setw(16) << "Input Size (n)" << setw(30) << "Runtime (ms)"
          << "\n";
-    cout << "=========================================\n";
+    cout << "----------------------------------------------------------\n";
+    cout << right << setw(16) << "" << setw(12) << "Average" << setw(12)
+         << "Best" << setw(12) << "Worst"
+         << "\n";
+    cout << "==========================================================\n";
     for (int i = 0; i < sampleCount; ++i) {
-        cout << right << setw(18) << n_samples[i] << setw(18) << i_ms[i]
-             << "\n";
+        cout << right << setw(16) << n_samples[i] << setw(12) << i_ms_avg[i]
+             << setw(12) << i_ms_best[i] << setw(12) << i_ms_wrst[i] << "\n";
     }
 
-    cout << "=========================================\n";
+    cout << "==========================================================\n";
     cout << "MERGE SORT (Recursive Algorithm)\n";
-    cout << "=========================================\n";
-    cout << right << setw(18) << "Input Size (n)" << setw(20) << "Runtime (ms)"
+    cout << "==========================================================\n";
+    cout << right << setw(16) << "Input Size (n)" << setw(30) << "Runtime (ms)"
          << "\n";
-    cout << "=========================================\n";
+    cout << "----------------------------------------------------------\n";
+    cout << right << setw(16) << "" << setw(12) << "Average" << setw(12)
+         << "Best" << setw(12) << "Worst"
+         << "\n";
+    cout << "==========================================================\n";
     for (int i = 0; i < sampleCount; ++i) {
-        cout << right << setw(18) << n_samples[i] << setw(18) << m_ms[i]
-             << "\n";
+        cout << right << setw(16) << n_samples[i] << setw(12) << m_ms_avg[i]
+             << setw(12) << m_ms_best[i] << setw(12) << m_ms_wrst[i] << "\n";
     }
 
     // automatically run the thang on a diff thread
