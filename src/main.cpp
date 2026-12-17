@@ -393,15 +393,21 @@ int main(int argc, char *argv[]) {
     }
 
     // automatically run the thang on a diff thread
-    thread worker(system, "./.venv/bin/python src/graph.py");
+    thread threads[] = {
+        thread(system, "./.venv/bin/python src/graph.py Average"),
+        thread(system, "./.venv/bin/python src/graph.py Best"),
+        thread(system, "./.venv/bin/python src/graph.py Worst"),
+    };
 
     // display the actual prawdawcths
     char display = 'y';
     cout << "Display data? (y/n) ";
     cin >> display;
     if (display != 'y') {
-        if (worker.joinable()) {
-            worker.join();
+        for (int i = 0; i < 3; ++i) {
+            if (threads[i].joinable()) {
+                threads[i].join();
+            }
         }
         return 0;
     }
@@ -434,8 +440,10 @@ int main(int argc, char *argv[]) {
         cin.clear();
     }
 
-    if (worker.joinable()) {
-        worker.join();
+    for (int i = 0; i < 3; ++i) {
+        if (threads[i].joinable()) {
+            threads[i].join();
+        }
     }
 
     return 0;
