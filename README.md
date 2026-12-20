@@ -1,6 +1,8 @@
 # Grocery Inventory and Sales Dataset: Sort by Stock
 Fitur urutkan produk berdasarkan Jumlah Stok, perbandingan efisiensi & kompleksitas algoritma Insertion Sort (Iteratif) dan Merge Sort (Rekursif). Studi kasus ini membahas fitur pengurutan produk berdasarkan jumlah stok pada aplikasi manajemen inventori minimarket. Fitur ini dibuat agar staf gudang lebih mudah memprioritaskan barang yang stoknya menipis sehingga bisa segera restock. Aplikasi ini dibuat berbasis CLI, menggunakan bahasa C++ untuk pengujian algoritma dan Python untuk visualisasi hasil uji, dengan memakai Grocery Inventory and Sales Dataset dari Kaggle sebanyak 990 data asli yang diperbanyak menjadi 50.000 data produk. Di sini kami membandingkan algoritma Insertion Sort (iteratif) dan Merge Sort (rekursif) yang dibuat sendiri pada ukuran data n = 100 sampai 10.000 di skenario Best, Average, dan Worst Case untuk melihat perbandingan waktu eksekusinya.
 
+Poster: https://lms.telkomuniversity.ac.id/pluginfile.php/629790/assignsubmission_onlinetext/submissions_onlinetext/1444360/Tubes-AKA_Kelompok-6.pdf?time=1797695905409
+
 ## Anggota
 - Aulia Rakha Ilhami (109092530005)
 - Dean Prayoga Islamay (109092500001)
